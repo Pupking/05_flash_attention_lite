@@ -9,16 +9,6 @@ WMMA + cp.async (Layer 1), warp_reduce_sum (Layer 2), online softmax
 guard lives in `attention_common.h` and is referenced by every
 variant's softmax pass.
 
-Per-kernel profile details: **[docs/05_flash_attention_lite.md](../../docs/05_flash_attention_lite.md)**.
-
-## Deep Dive Contents
-
-- Naive attention as 7 separate kernel launches and what each costs.
-- Fusing scale + softmax + f32→f16 into one kernel removes 2 DRAM passes.
-- Occupancy fix (block 1024→256) + float4 vector loads + __expf fast math.
-- Why cuDNN's single-kernel SDPA still runs 1.17× faster at this shape.
-- The shared WMMA-cp.async GEMM reused verbatim from Layer 1's `02_wmma_cp_async.cu`.
-
 ## Results
 
 |                         | naive | fused_sdp | fused_v2 | cuDNN SDPA |
@@ -123,7 +113,7 @@ cd ..
 
 **Run the Layer-4 sweep:**
 ```bash
-export LD_LIBRARY_PATH=../cuda-kernel-portfolio/cudnn/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=PATH_TO_CUDNN/lib:$LD_LIBRARY_PATH
 ./build/bin/attention_bench --N 1024 --d 64 --iters 20 --runs 5 --warmup 3
 ```
 
